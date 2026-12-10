@@ -15,6 +15,10 @@ The game uses Next.js App Router, TypeScript and Tailwind CSS on Vercel. Instrum
 | Realtime | Updates the landing and result maps when players arrive or their profiles change. A ten-second poll keeps the room current if the connection drops. |
 | Storage | Holds the optional 96 × 96 one-bit avatar. The browser crops and dithers the photo before upload. Hiding the profile removes the stored avatar. |
 
+## Project the room
+
+Open [the live map](https://pull-the-lever-eight.vercel.app/live) on the projector. Its join link takes phones to the game. Use [initials-only mode](https://pull-the-lever-eight.vercel.app/live?photos=0) to keep selfies off the big screen.
+
 ## Run locally
 
 Install dependencies with `npm ci`, then run `npm run dev`. For the production build, run `npm run build` followed by `npm start`. The production build includes the offline service worker.

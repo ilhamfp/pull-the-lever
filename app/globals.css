@@ -153,3 +153,21 @@ button { cursor: pointer; }
 .recovery { display: flex; flex-direction: column; justify-content: center; gap: 20px; }
 .recovery h1 { font: 48px/1 var(--font-serif); }
 .photo-label, .toggle-row, .choice { min-width: 0; }
+
+.projector { min-height: 100dvh; display: flex; flex-direction: column; padding: clamp(16px, 2.5vw, 40px); }
+.projector .masthead { flex: none; }
+.projector .masthead p { font-size: clamp(12px, 1.5vw, 24px); }
+.projector-body { flex: 1; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 4vw; align-items: center; }
+.projector-map .moral-map { height: min(80dvh, 57vw); }
+.projector-details { display: grid; gap: clamp(20px, 3vh, 45px); }
+.projector-details h1 { font: 400 clamp(60px, 7vw, 148px)/.92 var(--font-serif); letter-spacing: -.05em; }
+.projector .room-stats li, .projector .room-stats p { font-size: clamp(13px, 1.25vw, 26px); }
+.projector .eyebrow { font-size: clamp(10px, .95vw, 19px); }
+.projector-url { border-top: 1px solid currentColor; padding-top: 1em; }
+.projector-url a { display: inline-flex; align-items: center; min-height: 48px; font: 400 clamp(28px, 2.65vw, 66px)/1.1 var(--font-serif); overflow-wrap: anywhere; }
+@media (max-aspect-ratio: 1/1) {
+  .projector-body { grid-template-columns: 1fr; gap: 20px; align-content: center; }
+  .projector-map .moral-map { height: min(52dvh, 95vw); }
+  .projector-details h1 { font-size: 46px; }
+  .projector-details h1 br { display: none; }
+}
