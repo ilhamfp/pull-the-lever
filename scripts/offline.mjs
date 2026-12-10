@@ -1,17 +1,22 @@
 // Cache only the game's public shell. Player data stays in local storage.
-import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { createJiti } from "jiti";
+
+const { QUESTIONS } = await createJiti(import.meta.url).import("../lib/questions.ts");
+const illustrations = QUESTIONS.map(q => `/illustrations/${q.id}.png`);
+await Promise.all(illustrations.map(url => access("public" + url)));
 
 const build = (await readFile(".next/BUILD_ID", "utf8")).trim();
 const files = await readdir(".next/static", { recursive: true, withFileTypes: true });
 const urls = files.filter(f => f.isFile() && /\.(js|css|woff2)$/.test(f.name))
   .map(f => "/" + f.parentPath.replace(/^\.next\//, "_next/") + "/" + f.name);
 const pages = ["/", "/play", "/finish", "/me"];
-const publicAssets = ["/icon.svg", "/photos/jensen.png", "/photos/jensen-credit.txt", "/illustrations/news-ceo-affair.png"];
+const publicAssets = ["/icon.svg", "/photos/jensen.png", "/photos/jensen-credit.txt"];
 await mkdir("public", {recursive: true});
 await writeFile("public/sw.js", `
 const CACHE = "pull-the-lever-${build}";
 const pages = ${JSON.stringify(pages)};
-const assets = ${JSON.stringify([...urls, ...publicAssets])};
+const assets = ${JSON.stringify([...urls, ...publicAssets, ...illustrations])};
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll([...pages, ...assets])));
 });

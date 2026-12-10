@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import { QuestionIllustration } from "@/components/QuestionIllustration";
 import { Arrow, Brand, LeverIcon, Mark } from "@/components/Brand";
 import { RoomSplit } from "@/components/RoomSplit";
 import { saveResponses } from "@/lib/room";
@@ -16,8 +16,6 @@ const actTitles = {
   ai: "The machines",
 };
 const acts = Object.keys(actTitles) as Question["act"][];
-const ceoIllustration = "/illustrations/news-ceo-affair.png";
-const ceoMask = `url(${ceoIllustration}) center / contain no-repeat`;
 
 function Progress({ index }: { index: number }) {
   return <div className="progress" aria-label={`Question ${index + 1} of ${QUESTIONS.length}`}>
@@ -27,7 +25,6 @@ function Progress({ index }: { index: number }) {
 
 export default function Play() {
   const [game, setGame] = useState<Game | null>(null);
-  const [showCeoIllustration, setShowCeoIllustration] = useState(true);
   const focusTarget = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     const saved = readGame();
@@ -83,13 +80,8 @@ export default function Play() {
         <header className="game-head"><Brand color={shade.color}/><span className="counter">{String(game.index + 1).padStart(2, "0")} / 12</span></header>
         <Progress index={game.index}/>
         <div className="question-block">
-          {q.id === "news-ceo-affair" && showCeoIllustration && (
-            <span className="mb-3 block w-[clamp(4.5rem,14dvh,8rem)] bg-current"
-              style={{ WebkitMask: ceoMask, mask: ceoMask }} aria-hidden="true">
-              <Image src={ceoIllustration} alt="" width={128} height={128} unoptimized
-                className="invisible h-auto w-full" onError={() => setShowCeoIllustration(false)} />
-            </span>
-          )}
+          {(game.phase === "question" || q.id === "news-ceo-affair") &&
+            <QuestionIllustration key={q.id} id={q.id}/>}
           <p className="eyebrow">Act {acts.indexOf(q.act) + 1} · {actTitles[q.act]}</p>
           <h1 ref={game.phase === "question" ? focusTarget : undefined} tabIndex={-1}>{q.prompt}</h1>
         </div>
