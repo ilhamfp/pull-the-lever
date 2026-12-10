@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { googleEnabled, restoreGoogleResult } from "@/lib/google";
 import { GoogleSave } from "@/components/GoogleSave";
-import { Brand } from "@/components/Brand";
+import { Arrow, Brand } from "@/components/Brand";
 import { ResultMap } from "@/components/ResultMap";
 import { Percentiles } from "@/components/Percentiles";
 import { RoomStats } from "@/components/RoomStats";
@@ -126,6 +126,14 @@ export function MyMap() {
       {title && <p className="title-badge">{title.name}</p>}
       <p className="eyebrow">{identity.nickname}</p><h1>{q.name}</h1><p>{q.line}</p>
     </section>
+    <a className="primary" href="https://supabase.com/builderday/city/singapore/p/moral-twin"
+      target="_blank" rel="noopener noreferrer">
+      <span>
+        <span className="eyebrow block">Supabase Builder Day · Singapore</span>
+        Vote for Moral Twin<span className="sr-only"> (opens in a new tab)</span>
+      </span>
+      <Arrow/>
+    </a>
     {pending && <div className="save-status">
       <p role="status">{saving ? "Saving to the room…" : "Saved on this phone. Room save pending."}</p>
       <button className="text-button" disabled={saving} onClick={() => void sync(game, identity)}>Retry</button>
