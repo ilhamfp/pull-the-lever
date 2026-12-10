@@ -1,3 +1,4 @@
+import { OfflineShell } from "@/components/OfflineShell";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
@@ -25,7 +26,7 @@ export const viewport: Viewport = { viewportFit: "cover", themeColor: "#F4F1EA" 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${instrument.variable} ${inter.variable}`}>
-      <body>{children}</body>
+      <body><OfflineShell />{children}</body>
     </html>
   );
 }

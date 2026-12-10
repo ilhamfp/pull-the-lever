@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Arrow, Brand, LeverIcon, Mark } from "@/components/Brand";
 import { QUESTIONS, type Question } from "@/lib/questions";
 import { bg, ink, position, quadrant } from "@/lib/game";
-import { freshGame, readGame, writeGame, type Game } from "@/lib/local";
+import { readGame, writeGame, type Game } from "@/lib/local";
 
 const actTitles = {
   classic: "The classic",
@@ -23,7 +23,11 @@ function Progress({ index }: { index: number }) {
 export default function Play() {
   const [game, setGame] = useState<Game | null>(null);
   const focusTarget = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { setGame(readGame()); }, []);
+  useEffect(() => {
+    const saved = readGame();
+    if (saved.phase === "done") window.location.replace("/finish");
+    else setGame(saved);
+  }, []);
   useEffect(() => {
     if (!game || game.phase !== "act") return;
     const timer = window.setTimeout(() => {
@@ -51,16 +55,14 @@ export default function Play() {
   function next() {
     if (!game || game.phase !== "reveal") return;
     const following = QUESTIONS[game.index + 1];
-    if (!following) return save({ ...game, phase: "done" });
+    if (!following) {
+      save({ ...game, phase: "done" });
+      window.location.assign("/finish");
+      return;
+    }
     save({ ...game, index: game.index + 1, phase: following.act !== q.act ? "act" : "question" });
   }
 
-  if (game.phase === "done") return (
-    <main className="game-bg" style={style}><div className="phone act-card">
-      <Mark color={shade.color}/><h1>{shade.name}</h1><p>{shade.line}</p>
-      <button className="primary" onClick={() => save(freshGame())}>Play again<Arrow/></button>
-    </div></main>
-  );
   return (
     <main className="game-bg" style={style}>
       {game.phase === "act" ? <div className="phone act-card" role="status">

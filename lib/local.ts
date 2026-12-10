@@ -33,3 +33,28 @@ export function writeGame(game: Game) {
   memory = game;
   try { localStorage.setItem(GAME_KEY, JSON.stringify(game)); } catch { /* In-memory play still works. */ }
 }
+
+export type Identity = {
+  nickname: string;
+  avatar: string | null;
+  isPublic: boolean;
+};
+
+const IDENTITY_KEY = "pull-the-lever.identity.v1";
+export function readIdentity(): Identity | null {
+  try {
+    const data = JSON.parse(localStorage.getItem(IDENTITY_KEY) ?? "null");
+    if (!data || typeof data.nickname !== "string" || !data.nickname.trim() || typeof data.isPublic !== "boolean") return null;
+    return { nickname: data.nickname, isPublic: data.isPublic, avatar: typeof data.avatar === "string" && data.avatar.startsWith("data:image/png;base64,") ? data.avatar : null };
+  } catch { return null; }
+}
+
+export function writeIdentity(identity: Identity) {
+  localStorage.setItem(IDENTITY_KEY, JSON.stringify(identity));
+}
+
+export function playAgain() {
+  localStorage.removeItem(IDENTITY_KEY);
+  writeGame(freshGame());
+  window.location.assign("/play");
+}
