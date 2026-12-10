@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { googleEnabled, restoreGoogleResult } from "@/lib/google";
+import { GoogleSave } from "@/components/GoogleSave";
 import { Brand } from "@/components/Brand";
 import { ResultMap } from "@/components/ResultMap";
 import { Percentiles } from "@/components/Percentiles";
@@ -31,12 +33,22 @@ function MatchCard({ dot, label, answers }: { dot: Dot | null; label: string; an
 
 export function MyMap() {
   const [result, setResult] = useState<{ game: Game; identity: Identity } | null>(null);
+  const [restoreMessage, setRestoreMessage] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const busy = useRef(false);
   const { players, arrival, status } = useRoom();
   const [shareMessage, setShareMessage] = useState("");
   useEffect(() => {
+    if (googleEnabled && new URLSearchParams(location.search).get("restore") === "1") {
+      let active = true;
+      void restoreGoogleResult().then(found => {
+        if (!active) return;
+        if (found) location.replace("/me");
+        else setRestoreMessage("This Google account has no completed game yet.");
+      }).catch(() => { if (active) setRestoreMessage("Couldn’t load your Google-saved result."); });
+      return () => { active = false; };
+    }
     const game = readGame(), identity = readIdentity();
     if (game.phase !== "done") window.location.replace("/play");
     else if (!identity) window.location.replace("/finish");
@@ -63,6 +75,10 @@ export function MyMap() {
     return () => window.removeEventListener("online", retry);
   }, [result, pending]);
 
+  if (restoreMessage) return <main className="phone recovery"><Brand/><h1>{restoreMessage}</h1>
+    <button className="primary" onClick={() => location.reload()}>Try again</button>
+    <a className="text-button" href="/">Back to the map</a>
+  </main>;
   if (!result) return <main className="phone" aria-busy="true"><Brand/></main>;
   const {game, identity} = result;
   const me = { ...position(game.answers), id: identity.roomId ?? "me" };
@@ -124,6 +140,7 @@ export function MyMap() {
     <button className="visibility-chip" role="switch" aria-label="Show my name and photo on the room map" aria-checked={identity.isPublic} disabled={saving} onClick={toggleVisibility}>
       <span aria-hidden="true">{identity.isPublic ? "●" : "○"}</span>{identity.isPublic ? "Visible to the room" : "Hidden"}
     </button>
+    {googleEnabled && identity.roomId && !pending && <GoogleSave roomId={identity.roomId}/>}
     <div className="map-actions"><button className="text-button" onClick={share}>Share</button><button className="text-button" disabled={saving} onClick={playAgain}>Play again</button></div>
     {shareMessage && <p role="status">{shareMessage}</p>}
     <ArrivalToast player={arrival?.id === me.id ? undefined : arrival}/>

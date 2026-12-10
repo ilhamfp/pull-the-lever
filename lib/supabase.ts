@@ -4,7 +4,7 @@ const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
 export const supabase = typeof window !== "undefined" && url && key
-  ? createClient(url, key)
+  ? createClient(url, key, { auth: { flowType: "pkce" } })
   : null;
 
 let signingIn: Promise<string> | undefined;

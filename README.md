@@ -33,3 +33,9 @@ For a connected room, apply the SQL migrations in `supabase/migrations` in order
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The project's publishable API key |
 
 With the variables omitted, the local game and philosopher matches still work. The questions and their reporting links are in [the question bank](lib/questions.ts). The military-contract reveal can also be checked in the [syndicated NPR report](https://www.wbur.org/npr/nx-s1-5727847/anthropic-defense-hegseth-ai-weapons-surveillance).
+
+### Optional Google save
+
+Set `NEXT_PUBLIC_GOOGLE_AUTH=true` before building to show Google save on a synced result and Google sign-in on the landing page. In Supabase Auth, enable the Google provider and manual identity linking, configure the provider credentials, and allow redirects to the production result page (`/me` and `/me?restore=1`). Use the Supabase callback URL in the Google OAuth client. Linking keeps the same player ID. Returning players can load their saved answers and profile on another phone.
+
+See [Supabase identity linking](https://supabase.com/docs/guides/auth/auth-identity-linking).
