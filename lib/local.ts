@@ -36,6 +36,7 @@ export function writeGame(game: Game) {
 
 export type Identity = {
   roomId?: string;
+  pending?: boolean;
   nickname: string;
   avatar: string | null;
   isPublic: boolean;
@@ -46,7 +47,7 @@ export function readIdentity(): Identity | null {
   try {
     const data = JSON.parse(localStorage.getItem(IDENTITY_KEY) ?? "null");
     if (!data || typeof data.nickname !== "string" || !data.nickname.trim() || typeof data.isPublic !== "boolean") return null;
-    return { roomId: typeof data.roomId === "string" ? data.roomId : undefined, nickname: data.nickname, isPublic: data.isPublic, avatar: typeof data.avatar === "string" && data.avatar.startsWith("data:image/png;base64,") ? data.avatar : null };
+    return { pending: data.pending === true, roomId: typeof data.roomId === "string" ? data.roomId : undefined, nickname: data.nickname, isPublic: data.isPublic, avatar: typeof data.avatar === "string" && data.avatar.startsWith("data:image/png;base64,") ? data.avatar : null };
   } catch { return null; }
 }
 

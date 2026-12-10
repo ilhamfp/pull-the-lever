@@ -5,10 +5,15 @@ import { ResultMap } from "@/components/ResultMap";
 import { Percentiles } from "@/components/Percentiles";
 import { SEEDS, position, quadrant, specialTitle } from "@/lib/game";
 import { readGame, readIdentity, writeIdentity, type Game } from "@/lib/local";
+import { useRoom } from "@/lib/use-room";
+import { supabase } from "@/lib/supabase";
 import { saveResult } from "@/lib/room";
 import { ditherSelfie } from "@/lib/avatar";
 
 export function Finish() {
+  const { players, status } = useRoom();
+  const [myId, setMyId] = useState<string>();
+  useEffect(() => { void supabase?.auth.getSession().then(({data}) => setMyId(data.session?.user.id)); }, []);
   const [game, setGame] = useState<Game | null>(null);
   const [showSheet, setShowSheet] = useState(false);
   const [nickname, setNickname] = useState("");
@@ -73,7 +78,7 @@ export function Finish() {
         <ResultMap me={me} reveal/>
         {title && <p className="title-badge">{title.name}</p>}
         <h1 className="type-in">{q.name}</h1>
-        <Percentiles me={me} room={SEEDS} reference="the philosophers"/>
+        <Percentiles me={me} room={status === "ready" ? players.filter(p => p.id !== myId) : SEEDS} reference={status === "ready" ? "the room" : "the philosophers"}/>
       </section> : <section className="identity-wrap">
         {title && <p className="title-badge">{title.name}</p>}
         <p className="result-name">{q.name}</p>

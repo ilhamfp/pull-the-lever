@@ -13,12 +13,13 @@ const corners = [
   { ...QUADRANTS.br, x: 1, y: 1, lines: ["The", "Godparent"] },
 ];
 
-export function MoralMap({ landing = false, children }: {
+export function MoralMap({ landing = false, interactive = false, children }: {
   landing?: boolean;
+  interactive?: boolean;
   children?: React.ReactNode;
 }) {
   return (
-    <svg className="moral-map" viewBox="0 0 342 342" role="img" aria-label="Moral map, with rules first to the left, outcomes first to the right, my people first below, and everyone equal above.">
+    <svg className="moral-map" viewBox="0 0 342 342" role={interactive ? "group" : "img"} aria-label="Moral map, with rules first to the left, outcomes first to the right, my people first below, and everyone equal above.">
       <defs>
         <pattern id="grid" width="14.6" height="14.6" patternUnits="userSpaceOnUse" x="25" y="25">
           <path d="M14.6 0H0v14.6" fill="none" stroke="#1a1a1a" strokeOpacity=".24" strokeWidth=".7"/>

@@ -1,41 +1,120 @@
 "use client";
-import { useEffect, useState } from "react";
-import { SaveStatus } from "@/components/SaveStatus";
+import { useEffect, useRef, useState } from "react";
 import { Brand } from "@/components/Brand";
 import { ResultMap } from "@/components/ResultMap";
 import { Percentiles } from "@/components/Percentiles";
+import { RoomStats } from "@/components/RoomStats";
+import { ArrivalToast } from "@/components/PlayerDots";
 import { seedName } from "@/components/MoralMap";
-import { SEEDS, position, quadrant, specialTitle, twinAndOpposite } from "@/lib/game";
-import { playAgain, readGame, readIdentity, type Game, type Identity } from "@/lib/local";
+import { SEEDS, agreement, position, quadrant, specialTitle, twinAndOpposite, type Answers, type Dot } from "@/lib/game";
+import { playAgain, readGame, readIdentity, writeIdentity, type Game, type Identity } from "@/lib/local";
+import { saveResult, type RoomPlayer } from "@/lib/room";
+import { useRoom } from "@/lib/use-room";
+
+function matchRoom(me: Dot, others: RoomPlayer[]) {
+  const real = twinAndOpposite(me, others);
+  if (real.twin && real.opposite) return real;
+  const philosophers = twinAndOpposite(me, SEEDS);
+  return { twin: real.twin ?? philosophers.twin, opposite: philosophers.opposite };
+}
+
+function MatchCard({ dot, label, answers }: { dot: Dot | null; label: string; answers: Answers }) {
+  if (!dot) return null;
+  const real = "profile" in dot ? dot as RoomPlayer : null;
+  const name = real ? real.profile?.nickname ?? "Anonymous player" : seedName(dot.id);
+  const match = dot.answers && agreement(answers, dot.answers);
+  return <section className="match">
+    <p className="eyebrow">{label}</p><h2>{name}</h2><p>{quadrant(dot).name}</p>
+    <small>{match ? `Agreed on ${match.same}/${match.total}` : "Philosopher"}</small>
+  </section>;
+}
 
 export function MyMap() {
   const [result, setResult] = useState<{ game: Game; identity: Identity } | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const busy = useRef(false);
+  const { players, arrival, status } = useRoom();
+  const [shareMessage, setShareMessage] = useState("");
   useEffect(() => {
     const game = readGame(), identity = readIdentity();
     if (game.phase !== "done") window.location.replace("/play");
     else if (!identity) window.location.replace("/finish");
     else setResult({ game, identity });
   }, []);
+
+  async function sync(game: Game, identity: Identity) {
+    if (busy.current) return;
+    busy.current = true; setSaving(true);
+    try {
+      const roomId = await saveResult(game.answers, identity);
+      const saved = { ...identity, roomId, pending: false };
+      writeIdentity(saved);
+      setResult({ game, identity: saved });
+    } catch { /* Local result remains available for retry. */ }
+    finally { busy.current = false; setSaving(false); }
+  }
+
+  const pending = result && (!result.identity.roomId || result.identity.pending);
+  useEffect(() => {
+    if (!result || !pending) return;
+    const retry = () => { void sync(result.game, result.identity); };
+    window.addEventListener("online", retry);
+    return () => window.removeEventListener("online", retry);
+  }, [result, pending]);
+
   if (!result) return <main className="phone" aria-busy="true"><Brand/></main>;
   const {game, identity} = result;
-  const me = { ...position(game.answers), id: "me" };
+  const me = { ...position(game.answers), id: identity.roomId ?? "me" };
   const q = quadrant(me), title = specialTitle(game.answers);
-  const { twin, opposite } = twinAndOpposite(me, SEEDS);
+  const others = players.filter(p => p.id !== me.id);
+  const { twin, opposite } = matchRoom(me, others);
+  const tapped = others.find(p => p.id === selected && p.profile);
+  const agreed = tapped && agreement(game.answers, tapped.answers);
+  function toggleVisibility() {
+    if (busy.current) return;
+    const updated = { ...identity, isPublic: !identity.isPublic, pending: true };
+    writeIdentity(updated);
+    setResult({ game, identity: updated });
+    void sync(game, updated);
+  }
+  async function share() {
+    try {
+      if (navigator.share) await navigator.share({ title: "Pull the Lever", url: location.origin });
+      else { await navigator.clipboard.writeText(location.origin); setShareMessage("Link copied."); }
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === "AbortError")) setShareMessage(location.origin);
+    }
+  }
+
   return <main><div className="phone me-inner">
     <header className="masthead"><Brand color={q.color}/></header>
     <section className="my-result">
       {title && <p className="title-badge">{title.name}</p>}
       <p className="eyebrow">{identity.nickname}</p><h1>{q.name}</h1><p>{q.line}</p>
     </section>
-    <SaveStatus answers={game.answers} identity={identity}/>
-    <div className="my-chart"><ResultMap me={me} identity={identity} twin={twin} opposite={opposite}/></div>
+    {pending && <div className="save-status">
+      <p role="status">{saving ? "Saving to the room…" : "Saved on this phone. Room save pending."}</p>
+      <button className="text-button" disabled={saving} onClick={() => void sync(game, identity)}>Retry</button>
+    </div>}
+    <div className="my-chart"><ResultMap me={me} identity={identity} twin={twin} opposite={opposite} players={others} onSelect={setSelected}/></div>
+    {tapped?.profile && agreed && <section className="dot-info" aria-live="polite">
+      <div><h2>{tapped.profile.nickname}</h2><p>{tapped.archetype}</p><p>You agreed on {agreed.same}/{agreed.total}</p></div>
+      <button className="text-button" onClick={() => setSelected(null)}>Close</button>
+    </section>}
     <div className="match-pair">
-      {[twin, opposite].map((dot, i) => dot && <section key={dot.id} className="match">
-        <p className="eyebrow">{i ? "Moral opposite" : "Moral twin"}</p>
-        <h2>{seedName(dot.id)}</h2><p>{quadrant(dot).name}</p><small>Philosopher</small>
-      </section>)}
+      <MatchCard label="Moral twin" dot={twin} answers={game.answers}/>
+      <MatchCard label="Moral opposite" dot={opposite} answers={game.answers}/>
     </div>
-    <Percentiles me={me} room={SEEDS} reference="the philosophers"/>
-    <button className="text-button" onClick={playAgain}>Play again</button>
+    <Percentiles me={me} room={status === "offline" && !others.length ? SEEDS : others} reference={status === "offline" && !others.length ? "the philosophers" : "the room"}/>
+    {status === "ready" && !others.length && <p className="room-note">Your room percentiles appear when another player lands.</p>}
+    {status === "offline" && <p className="room-note">Room updates will resume when connected.</p>}
+    <RoomStats players={players}/>
+    <button className="visibility-chip" role="switch" aria-label="Show my name and photo on the room map" aria-checked={identity.isPublic} disabled={saving} onClick={toggleVisibility}>
+      <span aria-hidden="true">{identity.isPublic ? "●" : "○"}</span>{identity.isPublic ? "Visible to the room" : "Hidden"}
+    </button>
+    <div className="map-actions"><button className="text-button" onClick={share}>Share</button><button className="text-button" disabled={saving} onClick={playAgain}>Play again</button></div>
+    {shareMessage && <p role="status">{shareMessage}</p>}
+    <ArrivalToast player={arrival?.id === me.id ? undefined : arrival}/>
   </div></main>;
 }

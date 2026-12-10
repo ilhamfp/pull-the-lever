@@ -62,3 +62,38 @@ export async function saveResult(answers: Answers, identity: Identity): Promise<
   }
   return id;
 }
+
+type PlayerRow = {
+  id: string; x: number; y: number; archetype: string; answers: Answers;
+};
+type ProfileRow = { id: string; nickname: string; avatar_url: string | null };
+export type RoomPlayer = PlayerRow & { profile: ProfileRow | null };
+
+async function readPages<T>(load: (from: number, to: number) => PromiseLike<{
+  data: T[] | null; error: { message: string } | null;
+}>): Promise<T[]> {
+  const all: T[] = [];
+  const size = 500;
+  for (let from = 0; ; from += size) {
+    const { data, error } = await load(from, from + size - 1);
+    if (error || !data) throw new Error(error?.message ?? "Room unavailable");
+    all.push(...data);
+    if (data.length < size) return all;
+  }
+}
+
+export async function loadRoom(): Promise<RoomPlayer[]> {
+  if (!supabase || !navigator.onLine) throw new Error("Room unavailable");
+  const client = supabase;
+  const [players, profiles] = await Promise.all([
+    readPages<PlayerRow>((from, to) => client.from("players").select("id,x,y,archetype,answers").order("id").range(from, to)),
+    readPages<ProfileRow>((from, to) => client.from("profiles").select("id,nickname,avatar_url")
+      .eq("is_public", true).eq("hidden", false).order("id").range(from, to)),
+  ]);
+  const byId = new Map(profiles.map(profile => {
+    const path = client.storage.from("avatars").getPublicUrl(profile.id + "/avatar.png").data.publicUrl;
+    const url = profile.avatar_url;
+    return [profile.id, { ...profile, avatar_url: url === path || url?.split("?")[0] === path ? url : null }] as const;
+  }));
+  return players.map(player => ({ ...player, profile: byId.get(player.id) ?? null }));
+}
