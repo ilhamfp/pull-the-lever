@@ -17,6 +17,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
+import { createJiti } from "jiti";
 
 const ROOT = process.cwd();
 const RAW = path.join(ROOT, "assets/raw");
@@ -26,9 +27,9 @@ const BRAND = path.join(ROOT, "public/brand");
 const PHOTOS_OUT = path.join(ROOT, "public/photos");
 const MODEL = process.env.IMAGE_MODEL || "gpt-image-2";
 const QUALITY = process.env.IMAGE_QUALITY || "medium";
-const CREAM = "#F4F1EA";
-const INK = "#1A1A1A";
-const QUADRANT_COLORS = ["#6C86D8", "#9AD0EC", "#D06A48", "#F2B544"];
+const { QUADRANTS } = await createJiti(import.meta.url).import("../lib/game.ts");
+const { color: CREAM, ink: INK } = QUADRANTS.center;
+const QUADRANT_COLORS = [QUADRANTS.tl.color, QUADRANTS.tr.color, QUADRANTS.bl.color, QUADRANTS.br.color];
 
 // One shared style so every image looks like it came from the same book.
 const STYLE = [
