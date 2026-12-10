@@ -55,6 +55,27 @@ button { cursor: pointer; }
   max-width: 100%;
   margin: 0 auto 14px;
   background: currentColor;
+  mask: center / contain no-repeat;
+}
+.question-illustration[data-scene="trolley"],
+.question-illustration[data-scene="ai-pause"] {
+  min-width: min(100%, 9rem);
+}
+.question-illustration[data-scene="trolley"] {
+  mask-size: 112%;
+  mask-position: center 80%;
+}
+/* The family and clinic share a horizontal seesaw. Crop the paper above and below it. */
+.question-illustration[data-scene="sg-bonus-parents-vs-strangers"] {
+  width: clamp(13.5rem, 75svh - 18rem, 24rem);
+  aspect-ratio: 3 / 2;
+  position: relative;
+  mask-size: cover;
+}
+.question-illustration[data-scene="sg-bonus-parents-vs-strangers"] img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
 }
 .question-block h1 { margin-top: 13px; font: 400 clamp(31px, 5.1dvh, 46px)/1.06 var(--font-serif); letter-spacing: -.028em; }
 .play-inner [tabindex="-1"]:focus { outline: none; }
