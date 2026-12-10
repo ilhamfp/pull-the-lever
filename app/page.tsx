@@ -1,16 +1,11 @@
-"use client";
-
 import Image from "next/image";
-import { useRoom } from "@/lib/use-room";
-import { ArrivalToast, PlayerDots } from "@/components/PlayerDots";
+import { Brand } from "@/components/Brand";
 import { LandingActions } from "@/components/LandingActions";
 import { LandingPortrait } from "@/components/LandingPortrait";
-import { Brand } from "@/components/Brand";
-import { MoralMap } from "@/components/MoralMap";
+import { LandingRoom } from "@/components/LandingRoom";
 import "./landing.css";
 
-const dilemmaPreviews = [
-  { id: "news-ceo-affair", caption: "Keep a star CEO with a conflict of interest?" },
+const moreDilemmas = [
   { id: "news-sg-scam-mule", caption: "Give a teenage scam mule probation?" },
   { id: "news-sg-lorries", caption: "Ban lorry rides for workers?" },
   { id: "sg-jaywalk-2am", caption: "Cross on red at 2 a.m.?" },
@@ -20,21 +15,15 @@ const dilemmaPreviews = [
   { id: "ai-deceptive-launch", caption: "Launch an AI that deceived its testers?" },
   { id: "ai-military-redline", caption: "Allow autonomous weapons to keep a military contract?" },
   { id: "ai-pause", caption: "Pause AI research if it means delaying a cure?" },
-  { id: "ai-welfare-shutdown", caption: "Unplug a pleading AI?" },
 ];
 
 export default function Home() {
-  const { players, arrival, status } = useRoom();
-  const roomLabel = status === "ready"
-    ? `${players.length} ${players.length === 1 ? "person" : "people"} mapped`
-    : status === "loading" ? "Loading room…" : "Room offline";
-
   return (
     <main className="landing">
       <header className="landing-masthead">
         <Brand />
         <a className="room-jump" href="#room-map">
-          The room map
+          Room map
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path d="m3 3 10 10m-9 0h9V4" stroke="currentColor" strokeWidth="1.5" />
           </svg>
@@ -42,55 +31,53 @@ export default function Home() {
       </header>
 
       <section className="landing-hero" aria-labelledby="game-title">
-        <div className="hero-titles">
-          <p className="landing-label">
-            <span className="quadrant-key" aria-hidden="true"><i/><i/><i/><i/></span>
-            12 moral dilemmas
-          </p>
-          <h1 id="game-title">Moral <em>Twin</em></h1>
-        </div>
-        <figure className="trolley-print">
-          <img src="/illustrations/landing-trolley.webp"
-            srcSet="/illustrations/landing-trolley-small.webp 720w, /illustrations/landing-trolley.webp 1440w"
-            sizes="(max-width: 740px) 90vw, 55vw" width="1440" height="960" fetchPriority="high"
-            alt="A red trolley approaches a fork in the railway, with a hand lever beside the tracks." />
-          <figcaption>The trolley problem</figcaption>
-        </figure>
-        <div className="hero-details">
-          <div className="hero-introduction">
-            <p className="hero-intro">Meet your moral twin in this room.</p>
-            <LandingPortrait />
-          </div>
+        <div className="hero-copy">
+          <h1 id="game-title">Find your <em>moral twin.</em></h1>
+          <p className="hero-intro">Answer 12 dilemmas to map your values and find your closest match in the room.</p>
           <LandingActions />
         </div>
+        <img className="map-print" src="/illustrations/preference-map.webp"
+          srcSet="/illustrations/preference-map-small.webp 640w, /illustrations/preference-map.webp 1280w"
+          sizes="(max-width: 680px) 90vw, (max-width: 1400px) 50vw, 700px"
+          width="1280" height="853" fetchPriority="high"
+          alt="An example preference map. Two nearby pins mark you and your twin. One axis weighs rules against outcomes, the other weighs your own people against everyone equally." />
       </section>
 
-      <section className="dilemma-previews" id="dilemmas" aria-labelledby="dilemmas-title">
+      <section className="dilemma-section" id="dilemmas" aria-labelledby="dilemmas-title">
         <h2 id="dilemmas-title">What would <em>you</em> do?</h2>
-        {dilemmaPreviews.map(({ id, caption }) => (
-          <figure key={id}>
-            <Image src={`/illustrations/${id}.png`} alt="" width={160} height={160} unoptimized />
-            <figcaption>{caption}</figcaption>
+        <div className="featured-dilemmas">
+          <figure>
+            <div className="dilemma-art trolley-art">
+              <Image src="/illustrations/landing-trolley-small.webp" alt="" width={720} height={480} unoptimized />
+            </div>
+            <figcaption>Sacrifice one life to save five?</figcaption>
           </figure>
-        ))}
-      </section>
-
-      <section className="landing-room" id="room-map" aria-labelledby="room-title">
-        <div className="room-copy">
-          <p className="landing-label">The room map</p>
-          <h2 id="room-title">Where do <em>you</em> stand?</h2>
-          <p className="room-intro">Rules or outcomes? Your people or everyone? See how your answers line up with the room and five philosophers.</p>
-          <p className="room-count" data-status={status}><span aria-hidden="true" />{roomLabel}</p>
+          <figure>
+            <div className="dilemma-art ceo-art"><LandingPortrait /></div>
+            <figcaption>Keep a CEO with a conflict of interest?</figcaption>
+          </figure>
+          <figure>
+            <div className="dilemma-art ai-art">
+              <Image src="/illustrations/ai-welfare-shutdown.png" alt="" width={768} height={768} unoptimized />
+            </div>
+            <figcaption>Unplug an AI that begs to stay online?</figcaption>
+          </figure>
         </div>
-        <div className="landing-chart">
-          <MoralMap landing><PlayerDots players={players}/></MoralMap>
-        </div>
-        <div className="room-action"><LandingActions compact /></div>
+        <details className="preview-disclosure">
+          <summary>More dilemmas</summary>
+          <div className="dilemma-previews">
+            {moreDilemmas.map(({ id, caption }) => (
+              <figure key={id}>
+                <Image src={`/illustrations/${id}.png`} alt="" width={160} height={160} unoptimized />
+                <figcaption>{caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <LandingActions placement="gallery" />
+        </details>
+        <a className="portrait-credit" href="/photos/jensen-credit.txt">Jensen portrait credit</a>
       </section>
-      <footer className="portrait-credit">
-        Portrait by Peter Dasilva for the European Commission. © European Union, CC BY 4.0. Cropped and dithered.
-      </footer>
-      <ArrivalToast player={arrival}/>
+      <LandingRoom />
     </main>
   );
 }
