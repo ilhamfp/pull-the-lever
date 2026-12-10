@@ -16,10 +16,10 @@ const NEUTRAL = "#F4F1EA";
 export function position(answers: Answers, qs: Question[] = QUESTIONS): Pos {
   let sx = 0, sy = 0, maxX = 0, minX = 0, maxY = 0, minY = 0;
   for (const q of qs) {
-    const xs = q.options.map((o) => o[1]), ys = q.options.map((o) => o[2]);
+    const xs = q.options.map((o) => o.x), ys = q.options.map((o) => o.y);
     maxX += Math.max(0, ...xs); minX += Math.min(0, ...xs); maxY += Math.max(0, ...ys); minY += Math.min(0, ...ys);
     const i = answers[q.id];
-    if (i !== undefined) { sx += q.options[i][1]; sy += q.options[i][2]; }
+    if (i !== undefined) { sx += q.options[i].x; sy += q.options[i].y; }
   }
   const norm = (v: number, hi: number, lo: number) => (v >= 0 ? v / (hi || 1) : v / (Math.abs(lo) || 1));
   const spread = (v: number) => Math.sign(v) * Math.abs(v) ** 0.7; // push dots away from the center
@@ -64,9 +64,9 @@ export function percentile(me: Pos, room: Pos[], axis: "x" | "y") {
 }
 
 export function specialTitle(answers: Answers) {
-  const levers = QUESTIONS.filter((q) => q.options.some((o) => o[3]));
+  const levers = QUESTIONS.filter((q) => q.options.some((o) => o.lever));
   if (levers.some((q) => answers[q.id] === undefined)) return null;
-  const picks = levers.map((q) => q.options[answers[q.id]][3]);
+  const picks = levers.map((q) => q.options[answers[q.id]].lever);
   if (picks.every((l) => l === "pull")) return { name: "Lever Addict", line: "You pulled every lever. Something must always be done." };
   if (picks.every((l) => l === "leave")) return { name: "Hands Clean", line: "You never touched a lever. The world happened without you." };
   return null;

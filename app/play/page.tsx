@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { QuestionIllustration } from "@/components/QuestionIllustration";
-import { Arrow, Brand, LeverIcon, Mark } from "@/components/Brand";
-import { ResetProgress } from "@/components/ResetProgress";
+import { Arrow, Brand, Mark } from "@/components/Brand";
 import { RoomSplit } from "@/components/RoomSplit";
+import { ResetProgress } from "@/components/ResetProgress";
 import { saveResponses } from "@/lib/room";
 import { QUESTIONS, type Question } from "@/lib/questions";
 import { bg, ink, position, quadrant } from "@/lib/game";
@@ -19,7 +19,7 @@ const actTitles = {
 const acts = Object.keys(actTitles) as Question["act"][];
 
 function Progress({ index }: { index: number }) {
-  return <div className="progress" aria-label={`Question ${index + 1} of ${QUESTIONS.length}`}>
+  return <div className="progress" aria-hidden="true">
     {acts.map(act => <span key={act}>{QUESTIONS.map((q, i) => q.act === act && <i key={q.id} className={i === index ? "current" : i < index ? "past" : ""} />)}</span>)}
   </div>;
 }
@@ -52,6 +52,8 @@ export default function Play() {
   function save(next: Game) { writeGame(next); setGame(next); }
   if (!game) return <main className="phone" aria-busy="true"><Brand /></main>;
   const q = QUESTIONS[game.index];
+  const choice = game.answers[q.id];
+  const isReveal = game.phase === "reveal";
   const pos = position(game.answers);
   const shade = quadrant(pos);
   const style = { backgroundColor: bg(pos), color: ink(pos) };
@@ -87,26 +89,26 @@ export default function Play() {
           <span className="counter"><span className="sr-only">Question </span>{String(game.index + 1).padStart(2, "0")} / {QUESTIONS.length}</span>
         </div>
         <div className="question-block">
-          {(game.phase === "question" || q.id === "news-ceo-affair") &&
-            <QuestionIllustration key={q.id} id={q.id}/>}
-          <p className="eyebrow">Act {acts.indexOf(q.act) + 1} · {actTitles[q.act]}</p>
-          <h1 ref={game.phase === "question" ? focusTarget : undefined} tabIndex={-1}>{q.prompt}</h1>
+          <QuestionIllustration key={q.id} id={q.id}/>
+          <h1 key={`${q.id}-${game.phase}`} ref={focusTarget} tabIndex={-1}>
+            {isReveal ? q.options[choice].outcome : q.prompt}
+          </h1>
+          {isReveal && <RoomSplit questionId={q.id} pick={choice} />}
         </div>
-        {game.phase === "question" ? <div className="choices">
-          {q.options.map(([label,,, lever], i) => <button key={q.id + i} onClick={() => answer(i)} className="choice">
-            {lever && <span className="kicker">{lever === "pull" && <LeverIcon/>}{lever === "pull" ? "Pull" : "Leave it"}</span>}
+        {isReveal ? <div className="reveal-actions">
+          <details className="dilemma-context">
+            <summary>Behind the dilemma</summary>
+            <p>{q.reveal}</p>
+            {q.sources?.map(url => <a key={url} href={url} target="_blank" rel="noreferrer" className="source-link">
+              Source · {new URL(url).hostname.replace(/^www\./, "")}
+            </a>)}
+          </details>
+          <button className="primary" onClick={next}>{game.index === QUESTIONS.length - 1 ? "See my result" : "Next"}<Arrow /></button>
+        </div> : game.phase === "question" && <div className="choices">
+          {q.options.map(({ label }, i) => <button key={q.id + i} onClick={() => answer(i)} className="choice">
             {label}
           </button>)}
-        </div> : <section className="reveal-sheet" aria-label="Answer reveal">
-          <h2 ref={focusTarget} tabIndex={-1} className="eyebrow">You chose</h2>
-          <p className="choice-summary">{q.options[game.answers[q.id]][0]}</p>
-          <RoomSplit key={q.id} question={q} pick={game.answers[q.id]} />
-          <p className="reveal-copy">{q.reveal}</p>
-          {q.sources?.map(url => <a key={url} href={url} target="_blank" rel="noreferrer" className="source-link">
-            Source · {new URL(url).hostname.replace(/^www\./, "")}
-          </a>)}
-          <button className="primary" onClick={next}>Next<Arrow /></button>
-        </section>}
+        </div>}
       </div>}
     </main>
   );
