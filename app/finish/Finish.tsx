@@ -2,9 +2,10 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Arrow, Brand } from "@/components/Brand";
 import { ResultMap } from "@/components/ResultMap";
+import { ResetProgress } from "@/components/ResetProgress";
 import { Percentiles } from "@/components/Percentiles";
 import { SEEDS, position, quadrant, specialTitle } from "@/lib/game";
-import { readGame, readIdentity, writeIdentity, type Game } from "@/lib/local";
+import { playAgain, readGame, readIdentity, writeIdentity, type Game } from "@/lib/local";
 import { useRoom } from "@/lib/use-room";
 import { supabase } from "@/lib/supabase";
 import { saveResult } from "@/lib/room";
@@ -73,7 +74,10 @@ export function Finish() {
   const me = position(game.answers), q = quadrant(me), title = specialTitle(game.answers);
   return <main className="result-bg" style={{ backgroundColor: q.color, color: q.ink }}>
     <div className="phone result-inner">
-      <header className="masthead"><Brand color={q.color}/></header>
+      <header className="masthead">
+        <Brand color={q.color}/>
+        <ResetProgress onReset={playAgain} disabled={placing}/>
+      </header>
       {!showSheet ? <section className="result-intro">
         <ResultMap me={me} reveal/>
         {title && <p className="title-badge">{title.name}</p>}

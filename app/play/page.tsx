@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { QuestionIllustration } from "@/components/QuestionIllustration";
 import { Arrow, Brand, LeverIcon, Mark } from "@/components/Brand";
+import { ResetProgress } from "@/components/ResetProgress";
 import { RoomSplit } from "@/components/RoomSplit";
 import { saveResponses } from "@/lib/room";
 import { QUESTIONS, type Question } from "@/lib/questions";
 import { bg, ink, position, quadrant } from "@/lib/game";
-import { readGame, writeGame, type Game } from "@/lib/local";
+import { readGame, resetGame, writeGame, type Game } from "@/lib/local";
 
 const actTitles = {
   classic: "The classic",
@@ -77,8 +78,14 @@ export default function Play() {
       {game.phase === "act" ? <div className="phone act-card" role="status">
         <Mark color={shade.color}/><p className="eyebrow">Act {acts.indexOf(q.act) + 1} / 4</p><h1>{actTitles[q.act]}</h1>
       </div> : <div className="phone play-inner">
-        <header className="game-head"><Brand color={shade.color}/><span className="counter">{String(game.index + 1).padStart(2, "0")} / 12</span></header>
-        <Progress index={game.index}/>
+        <header className="game-head">
+          <Brand color={shade.color}/>
+          <ResetProgress onReset={() => setGame(resetGame())}/>
+        </header>
+        <div className="flex items-center justify-between gap-3">
+          <Progress index={game.index}/>
+          <span className="counter"><span className="sr-only">Question </span>{String(game.index + 1).padStart(2, "0")} / {QUESTIONS.length}</span>
+        </div>
         <div className="question-block">
           {(game.phase === "question" || q.id === "news-ceo-affair") &&
             <QuestionIllustration key={q.id} id={q.id}/>}

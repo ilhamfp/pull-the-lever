@@ -63,8 +63,14 @@ export function writeIdentity(identity: Identity) {
   localStorage.setItem(IDENTITY_KEY, JSON.stringify(identity));
 }
 
+export function resetGame(): Game {
+  try { localStorage.removeItem(IDENTITY_KEY); } catch { /* Storage may be unavailable. */ }
+  const game = freshGame();
+  writeGame(game);
+  return game;
+}
+
 export function playAgain() {
-  localStorage.removeItem(IDENTITY_KEY);
-  writeGame(freshGame());
+  resetGame();
   window.location.assign("/play");
 }
