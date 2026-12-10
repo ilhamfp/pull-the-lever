@@ -14,7 +14,7 @@ export function Mark({ color = QUADRANTS.br.color }: { color?: string }) {
 }
 
 export function Brand({ color }: { color?: string }) {
-  return <div className="brand"><Mark color={color} /><span>Pull the Lever</span></div>;
+  return <div className="brand"><Mark color={color} /><span>Moral Twin</span></div>;
 }
 
 export function Arrow() {

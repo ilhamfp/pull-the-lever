@@ -25,7 +25,7 @@ export function Projector({ photos }: { photos: boolean }) {
         <RoomStats players={players}/>
         <div className="projector-url">
           <p className="eyebrow">Play on your phone</p>
-          <a href="/">{host || "Pull the Lever"}</a>
+          <a href="/">{host || "Moral Twin"}</a>
         </div>
       </section>
     </div>

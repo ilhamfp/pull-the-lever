@@ -79,9 +79,9 @@ export function MyMap() {
     void sync(game, updated);
   }
   async function share() {
-    const text = `My moral archetype is ${q.name}.${title ? ` I earned the ${title.name} badge.` : ""}`;
+    const text = `My archetype in Moral Twin is ${q.name}.${title ? ` I earned the ${title.name} badge.` : ""}`;
     const message = `${text} ${location.origin}`;
-    const payload = { title: "Pull the Lever", text, url: location.origin };
+    const payload = { title: "Moral Twin", text, url: location.origin };
     if (navigator.share && (!navigator.canShare || navigator.canShare(payload))) {
       try {
         await navigator.share(payload);

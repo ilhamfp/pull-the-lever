@@ -23,17 +23,17 @@ const inter = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://" + (process.env.VERCEL_PROJECT_PRODUCTION_URL || "pull-the-lever-eight.vercel.app")),
-  title: "Pull the Lever: find your moral twin",
+  title: "Moral Twin",
   icons: {
     icon: { url: "/icon.svg", type: "image/svg+xml" },
     apple: { url: "/brand/apple-icon.png", sizes: "180x180" },
   },
   openGraph: {
-    title: "Pull the Lever: find your moral twin",
-    description: "12 moral dilemmas. Land on the map. Meet your moral twin in this room.",
-    images: [{ url: "/brand/og.png", width: 1200, height: 630, alt: "Pull the Lever. A trolley approaches a fork in the tracks." }],
+    title: "Moral Twin",
+    description: "Meet your moral twin in this room.",
+    images: [{ url: "/brand/og.png", width: 1200, height: 630, alt: "Moral Twin. A trolley approaches a fork in the tracks." }],
   },
-  description: "Figure out your moral compass. Find your moral twin in this room.",
+  description: "Meet your moral twin in this room.",
 };
 
 export const viewport: Viewport = { viewportFit: "cover", themeColor: QUADRANTS.center.color };

@@ -1,8 +1,10 @@
-# Pull the Lever
+# Moral Twin
+
+Meet your moral twin in this room.
 
 Answer 12 moral dilemmas and find your spot on a map of the room. Your moral twin is the player closest to you, and your moral opposite is the furthest away. Five philosophers fill the map while the first players arrive.
 
-[Play Pull the Lever](https://pull-the-lever-eight.vercel.app)
+[Play Moral Twin](https://pull-the-lever-eight.vercel.app)
 
 ## How it works
 

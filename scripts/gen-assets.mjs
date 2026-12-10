@@ -1,4 +1,4 @@
-// Pull the Lever: generate and dither every visual asset.
+// Generate and dither the visual assets for Moral Twin.
 //
 //   npm i -D openai sharp
 //   node --env-file=.env scripts/gen-assets.mjs              # generate missing images, then dither + compose all
@@ -138,9 +138,9 @@ async function compose() {
     const heroBuf = await sharp(hero).resize(640, 427, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 }, kernel: "nearest" }).toBuffer();
     const bands = QUADRANT_COLORS.map((c, i) => `<rect x="0" y="${i * (H / 4)}" width="24" height="${H / 4}" fill="${c}"/>`).join("");
     const text = Buffer.from(`<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">${bands}
-      <text x="72" y="250" font-family="Georgia, 'Times New Roman', serif" font-size="88" fill="${INK}">Pull the</text>
-      <text x="72" y="350" font-family="Georgia, 'Times New Roman', serif" font-size="88" fill="${INK}">Lever</text>
-      <text x="76" y="430" font-family="Helvetica, Arial, sans-serif" font-size="28" fill="${INK}">Find your moral twin in this room.</text></svg>`);
+      <text x="72" y="250" font-family="Georgia, 'Times New Roman', serif" font-size="88" fill="${INK}">Moral</text>
+      <text x="72" y="350" font-family="Georgia, 'Times New Roman', serif" font-size="88" fill="${INK}">Twin</text>
+      <text x="76" y="430" font-family="Helvetica, Arial, sans-serif" font-size="28" fill="${INK}">Meet your moral twin in this room.</text></svg>`);
     await sharp({ create: { width: W, height: H, channels: 4, background: CREAM } })
       .composite([{ input: heroBuf, left: 540, top: 101 }, { input: text, left: 0, top: 0 }])
       .png()

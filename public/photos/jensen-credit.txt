@@ -8,5 +8,5 @@ https://audiovisual.ec.europa.eu/en/media/photo/P-063789/00-17
 The source portrait is “Jensen Huang (cropped) (2024)” on Wikimedia Commons.
 https://commons.wikimedia.org/wiki/File:Jensen_Huang_(cropped)_(2024).jpg
 
-Pull the Lever cropped the portrait to the head, removed the background, adjusted
+Moral Twin cropped the portrait to the head, removed the background, adjusted
 the grayscale tones, and converted it to black ink on transparent using dithering.
