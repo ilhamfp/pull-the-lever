@@ -7,9 +7,9 @@ export function QuestionIllustration({ id }: { id: string }) {
 
   const src = `/illustrations/${id}.png`;
   const mask = `url(${src}) center / contain no-repeat`;
-  return <span aria-hidden="true" className="mb-3 block w-[clamp(4.5rem,10.5dvh,7rem)] bg-current"
+  return <span aria-hidden="true" className="question-illustration"
     style={{ WebkitMask: mask, mask }}>
-    <Image src={src} alt="" width={128} height={128} unoptimized loading="eager"
+    <Image src={src} alt="" width={768} height={768} unoptimized loading="eager"
       className="invisible h-auto w-full" onError={() => setFailed(true)} />
   </span>;
 }

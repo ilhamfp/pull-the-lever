@@ -49,6 +49,13 @@ button { cursor: pointer; }
 .progress .past, .progress .current { background: currentColor; }
 .progress .current { outline: 1px solid currentColor; outline-offset: 2px; }
 .question-block { margin-block: auto; padding-block: 18px; }
+.question-illustration {
+  display: block;
+  width: clamp(6rem, 50svh - 12rem, 16rem);
+  max-width: 100%;
+  margin: 0 auto 14px;
+  background: currentColor;
+}
 .question-block h1 { margin-top: 13px; font: 400 clamp(31px, 5.1dvh, 46px)/1.06 var(--font-serif); letter-spacing: -.028em; }
 .play-inner [tabindex="-1"]:focus { outline: none; }
 .choices { display: grid; gap: 10px; }

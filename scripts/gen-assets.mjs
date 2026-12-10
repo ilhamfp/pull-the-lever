@@ -82,7 +82,7 @@ async function generate(item) {
 
 // Floyd-Steinberg to 1 bit at low resolution, then a nearest-neighbour upscale for chunky crisp dots.
 // Dark pixels become opaque ink, light pixels become transparent.
-async function dither(input, output, { width = 320, upscale = 3 } = {}) {
+async function dither(input, output, { width, upscale = 1, paperWhite = 255 }) {
   const { data, info } = await sharp(input)
     .flatten({ background: "#ffffff" })
     .resize({ width })
@@ -91,7 +91,8 @@ async function dither(input, output, { width = 320, upscale = 3 } = {}) {
     .raw()
     .toBuffer({ resolveWithObject: true });
   const { width: w, height: h } = info;
-  const lum = Float32Array.from(data);
+  // Discard near-white paper grain before it can diffuse into isolated ink dots.
+  const lum = Float32Array.from(data, value => value >= paperWhite ? 255 : value);
   const rgba = Buffer.alloc(w * h * 4);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
@@ -183,7 +184,10 @@ async function main() {
           const raw = processOnly ? path.join(RAW, `${item.id}.png`) : await generate(item);
           if (!(await exists(raw))) throw new Error("raw image missing");
           const out = item.kind === "brand" ? path.join(BRAND, "logo-mark.png") : path.join(ILLO, `${item.id}.png`);
-          await dither(raw, out, item.id === "hero-trolley" ? { width: 480, upscale: 2 } : {});
+          // Preserve fine linework at the quiz's largest size (256 CSS pixels at 3x).
+          const size = item.kind === "brand" ? { width: 320, upscale: 3 }
+            : item.id === "hero-trolley" ? { width: 480, upscale: 2 } : { width: 768, paperWhite: 248 };
+          await dither(raw, out, size);
           console.log(`ok    ${item.id}`);
         } catch (e) {
           failed.push(item.id);
