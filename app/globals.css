@@ -124,3 +124,6 @@ button { cursor: pointer; }
 .match:nth-child(2) { border-top-style: dashed; }
 .match h2 { font: 32px/1.1 var(--font-serif); margin-block: 8px 4px; }
 .match small { margin-top: 4px; }
+
+.room-split { display: grid; gap: 4px; padding-block: 9px; margin-bottom: 12px; border-block: 1px solid currentColor; font-size: 13px; }
+.save-status { display: flex; align-items: center; justify-content: space-between; gap: 14px; font-size: 14px; }

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { SaveStatus } from "@/components/SaveStatus";
 import { Brand } from "@/components/Brand";
 import { ResultMap } from "@/components/ResultMap";
 import { Percentiles } from "@/components/Percentiles";
@@ -26,6 +27,7 @@ export function MyMap() {
       {title && <p className="title-badge">{title.name}</p>}
       <p className="eyebrow">{identity.nickname}</p><h1>{q.name}</h1><p>{q.line}</p>
     </section>
+    <SaveStatus answers={game.answers} identity={identity}/>
     <div className="my-chart"><ResultMap me={me} identity={identity} twin={twin} opposite={opposite}/></div>
     <div className="match-pair">
       {[twin, opposite].map((dot, i) => dot && <section key={dot.id} className="match">

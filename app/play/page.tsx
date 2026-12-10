@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Arrow, Brand, LeverIcon, Mark } from "@/components/Brand";
+import { RoomSplit } from "@/components/RoomSplit";
+import { saveResponses } from "@/lib/room";
 import { QUESTIONS, type Question } from "@/lib/questions";
 import { bg, ink, position, quadrant } from "@/lib/game";
 import { readGame, writeGame, type Game } from "@/lib/local";
@@ -26,7 +28,13 @@ export default function Play() {
   useEffect(() => {
     const saved = readGame();
     if (saved.phase === "done") window.location.replace("/finish");
-    else setGame(saved);
+    else {
+      setGame(saved);
+      const catchUp = () => { void saveResponses(readGame().answers).catch(() => {}); };
+      catchUp();
+      window.addEventListener("online", catchUp);
+      return () => window.removeEventListener("online", catchUp);
+    }
   }, []);
   useEffect(() => {
     if (!game || game.phase !== "act") return;
@@ -82,6 +90,7 @@ export default function Play() {
         </div> : <section className="reveal-sheet" aria-label="Answer reveal">
           <h2 ref={focusTarget} tabIndex={-1} className="eyebrow">You chose</h2>
           <p className="choice-summary">{q.options[game.answers[q.id]][0]}</p>
+          <RoomSplit key={q.id} question={q} pick={game.answers[q.id]} />
           <p className="reveal-copy">{q.reveal}</p>
           <button className="primary" onClick={next}>Next<Arrow /></button>
         </section>}
