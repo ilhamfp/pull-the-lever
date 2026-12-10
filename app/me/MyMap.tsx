@@ -37,7 +37,7 @@ export function MyMap() {
   const [selected, setSelected] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const busy = useRef(false);
-  const { players, arrival, status } = useRoom();
+  const { players, arrival, status } = useRoom("matches");
   const [shareMessage, setShareMessage] = useState("");
   useEffect(() => {
     if (googleEnabled && new URLSearchParams(location.search).get("restore") === "1") {
@@ -60,7 +60,7 @@ export function MyMap() {
     busy.current = true; setSaving(true);
     try {
       const roomId = await saveResult(game.answers, identity);
-      const saved = { ...identity, roomId, pending: false };
+      const saved = { ...identity, roomId, pending: false, confirmedPublic: identity.isPublic };
       writeIdentity(saved);
       setResult({ game, identity: saved });
     } catch { /* Local result remains available for retry. */ }
@@ -71,6 +71,7 @@ export function MyMap() {
   useEffect(() => {
     if (!result || !pending) return;
     const retry = () => { void sync(result.game, result.identity); };
+    if (navigator.onLine) retry();
     window.addEventListener("online", retry);
     return () => window.removeEventListener("online", retry);
   }, [result, pending]);
@@ -86,13 +87,18 @@ export function MyMap() {
   const others = players.filter(p => p.id !== me.id);
   const { twin, opposite } = matchRoom(me, others);
   const tapped = others.find(p => p.id === selected && p.profile);
-  const agreed = tapped && agreement(game.answers, tapped.answers);
+  const agreed = tapped?.answers && agreement(game.answers, tapped.answers);
+  const confirmedPublic = pending ? identity.confirmedPublic : identity.isPublic;
+  let visibilityLabel = confirmedPublic ? "Visible to the room" : "Hidden";
+  if (pending) {
+    visibilityLabel = identity.isPublic ? "Waiting to show in the room" : "Hiding when connected";
+    if (saving) visibilityLabel = identity.isPublic ? "Making visible…" : "Hiding…";
+  }
   function toggleVisibility() {
     if (busy.current) return;
-    const updated = { ...identity, isPublic: !identity.isPublic, pending: true };
+    const updated = { ...identity, isPublic: !identity.isPublic, confirmedPublic, pending: true };
     writeIdentity(updated);
     setResult({ game, identity: updated });
-    void sync(game, updated);
   }
   async function share() {
     const text = `My archetype in Moral Twin is ${q.name}.${title ? ` I earned the ${title.name} badge.` : ""}`;
@@ -137,8 +143,8 @@ export function MyMap() {
     {status === "ready" && !others.length && <p className="room-note">Your room percentiles appear when another player lands.</p>}
     {status === "offline" && <p className="room-note">Room updates will resume when connected.</p>}
     <RoomStats players={players}/>
-    <button className="visibility-chip" role="switch" aria-label="Show my name and photo on the room map" aria-checked={identity.isPublic} disabled={saving} onClick={toggleVisibility}>
-      <span aria-hidden="true">{identity.isPublic ? "●" : "○"}</span>{identity.isPublic ? "Visible to the room" : "Hidden"}
+    <button className="visibility-chip" role={confirmedPublic === undefined ? undefined : "switch"} aria-label="Show my name and photo on the room map" aria-describedby="visibility-status" aria-checked={confirmedPublic} disabled={saving} onClick={toggleVisibility}>
+      <span aria-hidden="true">{confirmedPublic ? "●" : "○"}</span><span id="visibility-status" aria-live="polite">{visibilityLabel}</span>
     </button>
     {googleEnabled && identity.roomId && !pending && <GoogleSave roomId={identity.roomId}/>}
     <div className="map-actions"><button className="text-button" onClick={share}>Share</button><button className="text-button" disabled={saving} onClick={playAgain}>Play again</button></div>

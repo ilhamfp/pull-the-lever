@@ -103,10 +103,10 @@ button { cursor: pointer; }
 .arriving-dot { animation: arrive 1.5s cubic-bezier(.22,.7,.3,1); }
 .title-badge { display: inline-block; font-size: 11px; font-weight: 650; border: 1px solid currentColor; border-radius: 2px; padding: 4px 8px; margin: 6px 0; }
 .percentiles { font-size: 14px; line-height: 1.6; }
-.identity-sheet { display: grid; gap: 10px; padding: 20px; background: var(--paper); color: var(--ink); border: 1px solid var(--ink); border-bottom-width: 4px; border-radius: 4px; animation: sheet-in .32s ease; }
+.identity-sheet { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 20px; background: var(--paper); color: var(--ink); border: 1px solid var(--ink); border-bottom-width: 4px; border-radius: 4px; animation: sheet-in .32s ease; }
 .identity-sheet h1 { font: 38px/1.02 var(--font-serif); letter-spacing: -.035em; margin-bottom: 12px; }
 .identity-sheet label { font-size: 14px; font-weight: 550; }
-.identity-sheet input[type=text], .identity-sheet #nickname { font-size: 16px; padding: 12px; min-height: 48px; border: 1px solid var(--ink); border-radius: 3px; background: white; }
+.identity-sheet input[type=text], .identity-sheet #nickname { min-width: 0; font-size: 16px; padding: 12px; min-height: 48px; border: 1px solid var(--ink); border-radius: 3px; background: white; }
 .identity-sheet small, .match small { display: block; font-size: 11px; font-weight: 450; }
 .photo-label { position: relative; display: flex; align-items: center; gap: 12px; min-height: 60px; cursor: pointer; }
 .photo-label:focus-within { outline: 2px solid currentColor; }
@@ -127,6 +127,10 @@ button { cursor: pointer; }
 .room-split { padding-block: 9px; margin-bottom: 12px; border-block: 1px solid currentColor; font-size: 13px; }
 .save-status { display: flex; align-items: center; justify-content: space-between; gap: 14px; font-size: 14px; }
 
+.player-picker { margin: auto; width: min(22rem, calc(100% - 32px)); max-height: 80dvh; overflow: auto; padding: 20px; background: var(--paper); color: var(--ink); border: 1px solid currentColor; border-radius: 4px; }
+.player-picker::backdrop { background: rgb(0 0 0 / .35); }
+.player-picker h2 { margin-bottom: 12px; font: 32px/1.1 var(--font-serif); }
+.player-picker li button { width: 100%; min-height: 48px; padding: 8px 0; border-top: 1px solid currentColor; text-align: start; overflow-wrap: anywhere; }
 .room-marker[role="button"] { cursor: pointer; }
 .room-marker[role="button"]:focus-visible { outline-offset: -8px; }
 .appearing-dot { animation: pop-in 360ms cubic-bezier(.16,.8,.2,1); }
@@ -143,7 +147,7 @@ button { cursor: pointer; }
 .room-stats li i { border: 1px solid var(--ink); width: 7px; height: 7px; flex: none; }
 .room-stats li strong { margin-left: auto; }
 .visibility-chip { justify-self: start; min-height: 48px; border: 1px solid currentColor; padding: 8px 15px; border-radius: 24px; font-size: 14px; }
-.visibility-chip span { margin-right: 6px; }
+.visibility-chip span[aria-hidden] { margin-right: 6px; }
 .map-actions { border-top: 1px solid currentColor; }
 .map-actions button, .dot-info button { min-width: 48px; }
 .match h2, .dot-info h2, .my-result .eyebrow, .arrival-toast { overflow-wrap: anywhere; }
