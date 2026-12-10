@@ -1,13 +1,19 @@
 import { position, quadrant, type Answers, type Dot } from "./game";
 import { type Identity } from "./local";
-import { roomUserId, supabase } from "./supabase";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { createPlayerClient, roomUserId, supabase } from "./supabase";
+import { finishPendingResult, pendingSlots, readPendingResult } from "./replays";
 
 export async function saveResponses(answers: Answers) {
   // Even an empty answer set establishes the anonymous session on the first question.
-  const player_id = await roomUserId();
+  if (!supabase) throw new Error("Room unavailable");
+  await writeResponses(supabase, await roomUserId(supabase), answers);
+}
+
+async function writeResponses(client: SupabaseClient, player_id: string, answers: Answers) {
   const rows = Object.entries(answers).map(([question_id, option_idx]) => ({ player_id, question_id, option_idx }));
   if (rows.length) {
-    await supabase!.from("responses").upsert(rows, { onConflict: "player_id,question_id" }).throwOnError();
+    await client.from("responses").upsert(rows, { onConflict: "player_id,question_id" }).throwOnError();
   }
 }
 
@@ -23,14 +29,14 @@ export async function roomSplit(questionId: string) {
   return [first, 100 - first];
 }
 
-async function saveProfile(id: string, identity: Identity, avatarUrl: string | null) {
+async function saveProfile(client: SupabaseClient, id: string, identity: Identity, avatarUrl: string | null) {
   const fields = {
     nickname: identity.nickname,
     avatar_url: avatarUrl,
     is_public: identity.isPublic,
     updated_at: new Date().toISOString(),
   };
-  const profiles = supabase!.from("profiles");
+  const profiles = client.from("profiles");
   // A merge on every column would require UPDATE permission on the immutable id.
   const updateOwn = () => profiles.update(fields).eq("id", id).select("id").throwOnError();
   if ((await updateOwn()).data.length) return;
@@ -39,11 +45,11 @@ async function saveProfile(id: string, identity: Identity, avatarUrl: string | n
   else if (error) throw error;
 }
 
-export async function saveResult(answers: Answers, identity: Identity): Promise<string> {
-  const id = await roomUserId();
-  const client = supabase!;
+export async function saveResult(answers: Answers, identity: Identity, client = supabase): Promise<string> {
+  if (!client) throw new Error("Room unavailable");
+  const id = await roomUserId(client, identity.roomId);
   const pos = position(answers);
-  await saveResponses(answers);
+  await writeResponses(client, id, answers);
   await client.from("players").upsert({
     id, ...pos, archetype: quadrant(pos).name, answers, updated_at: new Date().toISOString(),
   }).throwOnError();
@@ -51,16 +57,39 @@ export async function saveResult(answers: Answers, identity: Identity): Promise<
   const avatars = client.storage.from("avatars");
   const path = id + "/avatar.png";
   if (!identity.isPublic || !identity.avatar) {
-    await saveProfile(id, identity, null);
+    await saveProfile(client, id, identity, null);
     const { error } = await avatars.remove([path]);
     if (error) throw error;
   } else {
     const image = await (await fetch(identity.avatar)).blob();
     const { error } = await avatars.upload(path, image, { contentType: "image/png", upsert: true });
     if (error) throw error;
-    await saveProfile(id, identity, avatars.getPublicUrl(path).data.publicUrl + "?v=" + Date.now());
+    await saveProfile(client, id, identity, avatars.getPublicUrl(path).data.publicUrl + "?v=" + Date.now());
   }
   return id;
+}
+
+// A phone can be handed over while a completed player's room save is still offline.
+export async function syncPreviousPlayers() {
+  if (!supabase || !navigator.onLine) return;
+  for (const slot of pendingSlots()) {
+    const sync = async () => {
+      const pending = readPendingResult(slot);
+      if (!pending) return;
+      const client = createPlayerClient(slot);
+      if (!client) return;
+      try {
+        await saveResult(pending.answers, pending.identity, client);
+      } finally {
+        await client.auth.dispose();
+      }
+      finishPendingResult(slot);
+    };
+    try {
+      if (navigator.locks) await navigator.locks.request("pull-the-lever.sync." + slot, sync);
+      else await sync();
+    } catch { /* Keep this result for the next sync and continue with the next player. */ }
+  }
 }
 
 type Timestamped = { updated_at: string };

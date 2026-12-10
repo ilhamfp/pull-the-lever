@@ -12,7 +12,7 @@ The game uses Next.js App Router, TypeScript and Tailwind CSS on Vercel. Instrum
 
 | Supabase feature | What it does |
 | --- | --- |
-| Auth | Gives each phone an anonymous player session when play starts. |
+| Auth | Gives each player an anonymous session. After saving a result, choose **Play again** to give the next person on the same phone their own map entry. |
 | Database | Stores positions, answers and profiles. Row-level security controls profile visibility and player writes. A view counts answers for the room split. |
 | Realtime | Updates the landing and result maps when players arrive or their profiles change. A ten-second poll keeps the room current if the connection drops. |
 | Storage | Holds the optional 96 × 96 one-bit avatar. The browser crops and dithers the photo before upload. Hiding the profile removes the stored avatar. |

@@ -1,5 +1,6 @@
 import { QUESTIONS } from "./questions";
 import type { Answers } from "./game";
+import { playerSlot, readPlayerSlot, startNextPlayer } from "./replays";
 
 const GAME_KEY = "pull-the-lever.game.v2";
 export type Phase = "question" | "reveal" | "act" | "done";
@@ -30,6 +31,7 @@ export function readGame(): Game {
 }
 
 export function writeGame(game: Game) {
+  if (readPlayerSlot() !== playerSlot) return;
   memory = game;
   try { localStorage.setItem(GAME_KEY, JSON.stringify(game)); } catch { /* In-memory play still works. */ }
 }
@@ -60,10 +62,15 @@ export function readIdentity(): Identity | null {
 }
 
 export function writeIdentity(identity: Identity) {
+  if (readPlayerSlot() !== playerSlot) return;
   localStorage.setItem(IDENTITY_KEY, JSON.stringify(identity));
 }
 
 export function resetGame(): Game {
+  if (readPlayerSlot() !== playerSlot) {
+    window.location.replace("/play");
+    return freshGame();
+  }
   try { localStorage.removeItem(IDENTITY_KEY); } catch { /* Storage may be unavailable. */ }
   const game = freshGame();
   writeGame(game);
@@ -71,6 +78,16 @@ export function resetGame(): Game {
 }
 
 export function playAgain() {
-  resetGame();
-  window.location.assign("/play");
+  if (readPlayerSlot() === playerSlot) {
+    try {
+      startNextPlayer(readGame().answers, readIdentity());
+      localStorage.removeItem(IDENTITY_KEY);
+      localStorage.setItem(GAME_KEY, JSON.stringify(freshGame()));
+      memory = undefined;
+    } catch {
+      window.alert("Your device couldn’t start the next game. Check that site storage is available and try again.");
+      return;
+    }
+  }
+  window.location.replace("/play");
 }
