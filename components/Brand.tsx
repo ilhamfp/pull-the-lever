@@ -1,12 +1,14 @@
-export function Mark({ color = "#F2C14E" }: { color?: string }) {
+import { QUADRANTS } from "@/lib/game";
+
+export function Mark({ color = QUADRANTS.br.color }: { color?: string }) {
   return (
     <svg viewBox="0 0 48 48" width="39" height="39" fill="none" aria-hidden="true">
-      <circle cx="24" cy="24" r="22" fill="#f4f1ea" stroke="#1a1a1a" strokeWidth="2" />
-      <g stroke="#1a1a1a" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="24" cy="24" r="22" fill={QUADRANTS.center.color} stroke={QUADRANTS.center.ink} strokeWidth="2" />
+      <g stroke={QUADRANTS.center.ink} strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
         <path d="M19 39V27L10 16m17 23V27l10-12M22 23l-8-10m9 11 10-12M18 31h10m-10 5h10" />
         <path d="m26 29 10-6" />
       </g>
-      <circle cx="37" cy="22" r="3.6" fill={color} stroke="#1a1a1a" strokeWidth="1.8" />
+      <circle cx="37" cy="22" r="3.6" fill={color} stroke={QUADRANTS.center.ink} strokeWidth="1.8" />
     </svg>
   );
 }

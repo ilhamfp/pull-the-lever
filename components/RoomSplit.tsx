@@ -3,6 +3,10 @@ import { useEffect, useState } from "react";
 import type { Question } from "@/lib/questions";
 import { roomSplit, saveResponses } from "@/lib/room";
 
+function shortLabel(label: string) {
+  return label.split(/[,:]/, 1)[0].trim().split(/\s+/).slice(0, 3).join(" ");
+}
+
 export function RoomSplit({ question, pick }: { question: Question; pick: number }) {
   const [split, setSplit] = useState<number[] | null>(null);
   useEffect(() => {
@@ -17,6 +21,6 @@ export function RoomSplit({ question, pick }: { question: Question; pick: number
     return () => { current = false; };
   }, [question, pick]);
   return split && <p className="room-split" aria-live="polite">
-    {question.options.map(([label], i) => <span key={label}><strong>{split[i]}%</strong> {label}</span>)}
+    {question.options.map(([label], i) => <span key={label}>{i > 0 && " · "}<strong>{split[i]}%</strong> {shortLabel(label)}</span>)}
   </p>;
 }

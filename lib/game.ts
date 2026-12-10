@@ -3,11 +3,13 @@ export type Answers = Record<string, number>; // questionId -> option index
 export type Pos = { x: number; y: number };   // each in [-1, 1]
 
 export const QUADRANTS = {
-  tl: { name: "The Gentle Halo", line: "Everyone counts equally, and some lines you never cross.", color: "#F2C14E", ink: "#1A1A1A" },
-  tr: { name: "The Cold-Blooded Saint", line: "Would break any rule to save the most lives, whoever they are.", color: "#3A86FF", ink: "#FFFFFF" },
-  bl: { name: "The Kampung Guardian", line: "Keeps the rules, keeps their word, keeps family first.", color: "#2D9C6A", ink: "#FFFFFF" },
-  br: { name: "The Godparent", line: "Will do whatever it takes, as long as it is for their own people.", color: "#C1121F", ink: "#FFFFFF" },
-  center: { name: "Team It-Depends", line: "Refuses to be put in a box. Annoyingly reasonable.", color: "#F4F1EA", ink: "#1A1A1A" },
+  // Hue = Y axis (cool blues: everyone equal, warm earth: my people). Depth = X axis (deeper: rules, brighter: outcomes).
+  // All are light enough for near-black ink, so text and 1-bit illustrations never invert. No red/green pair.
+  tl: { name: "The Judge", line: "Fair to everyone, and the rules apply to everyone.", color: "#6C86D8", ink: "#1A1A1A" },
+  tr: { name: "The Optimizer", line: "Does whatever helps the most people, full stop.", color: "#9AD0EC", ink: "#1A1A1A" },
+  bl: { name: "The Guardian", line: "Keeps their word and keeps their people safe.", color: "#D06A48", ink: "#1A1A1A" },
+  br: { name: "The Fixer", line: "Gets it done for their people, whatever it takes.", color: "#F2B544", ink: "#1A1A1A" },
+  center: { name: "The Diplomat", line: "Sees both sides and judges each case on its own.", color: "#F4F1EA", ink: "#1A1A1A" },
 } as const;
 const NEUTRAL = "#F4F1EA";
 
@@ -38,7 +40,7 @@ export function bg(p: Pos): string {
   const c = a.map((v, i) => Math.round(v + (b[i] - v) * t));
   return `rgb(${c[0]}, ${c[1]}, ${c[2]})`; // animate with: transition: background-color 700ms ease
 }
-export const ink = (p: Pos) => (strength(p) < 0.65 ? "#1A1A1A" : corner(p).ink);
+export const ink = (p: Pos) => corner(p).ink; // near-black on every color at every blend (WCAG AA)
 
 export function agreement(a: Answers, b: Answers) {
   let same = 0, total = 0;

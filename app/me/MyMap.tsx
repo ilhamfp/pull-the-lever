@@ -79,11 +79,13 @@ export function MyMap() {
     void sync(game, updated);
   }
   async function share() {
+    const text = `My moral archetype is ${q.name}.${title ? ` I earned the ${title.name} badge.` : ""}`;
+    const message = `${text} ${location.origin}`;
     try {
-      if (navigator.share) await navigator.share({ title: "Pull the Lever", url: location.origin });
-      else { await navigator.clipboard.writeText(location.origin); setShareMessage("Link copied."); }
+      if (navigator.share) await navigator.share({ title: "Pull the Lever", text, url: location.origin });
+      else { await navigator.clipboard.writeText(message); setShareMessage("Result copied."); }
     } catch (error) {
-      if (!(error instanceof DOMException && error.name === "AbortError")) setShareMessage(location.origin);
+      if (!(error instanceof DOMException && error.name === "AbortError")) setShareMessage(message);
     }
   }
 
@@ -99,7 +101,7 @@ export function MyMap() {
     </div>}
     <div className="my-chart"><ResultMap me={me} identity={identity} twin={twin} opposite={opposite} players={others} onSelect={setSelected}/></div>
     {tapped?.profile && agreed && <section className="dot-info" aria-live="polite">
-      <div><h2>{tapped.profile.nickname}</h2><p>{tapped.archetype}</p><p>You agreed on {agreed.same}/{agreed.total}</p></div>
+      <div><h2>{tapped.profile.nickname}</h2><p>{quadrant(tapped).name}</p><p>You agreed on {agreed.same}/{agreed.total}</p></div>
       <button className="text-button" onClick={() => setSelected(null)}>Close</button>
     </section>}
     <div className="match-pair">

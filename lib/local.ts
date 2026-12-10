@@ -1,7 +1,7 @@
 import { QUESTIONS } from "./questions";
 import type { Answers } from "./game";
 
-const GAME_KEY = "pull-the-lever.game.v1";
+const GAME_KEY = "pull-the-lever.game.v2";
 export type Phase = "question" | "reveal" | "act" | "done";
 export type Game = { index: number; phase: Phase; answers: Answers };
 export const freshGame = (): Game => ({ index: 0, phase: "question", answers: {} });
@@ -42,7 +42,7 @@ export type Identity = {
   isPublic: boolean;
 };
 
-const IDENTITY_KEY = "pull-the-lever.identity.v1";
+const IDENTITY_KEY = "pull-the-lever.identity.v2";
 export function readIdentity(): Identity | null {
   try {
     const data = JSON.parse(localStorage.getItem(IDENTITY_KEY) ?? "null");

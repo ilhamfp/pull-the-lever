@@ -1,4 +1,4 @@
-import { quadrant } from "@/lib/game";
+import { QUADRANTS, quadrant } from "@/lib/game";
 import type { RoomPlayer } from "@/lib/room";
 import { plotX, plotY } from "./MoralMap";
 
@@ -15,7 +15,7 @@ export function PlayerDots({ players, onSelect, photos = true }: {
 }) {
   return players.map(p => {
     const q = quadrant(p), profile = p.profile;
-    const label = profile ? `${profile.nickname}, ${p.archetype}` : "Anonymous player";
+    const label = profile ? `${profile.nickname}, ${q.name}` : "Anonymous player";
     const interactive = !!profile && !!onSelect;
     return <g key={p.id} className="room-marker" data-player={p.id} transform={`translate(${plotX(p.x)} ${plotY(p.y)})`}
       role={interactive ? "button" : "img"} aria-label={label} tabIndex={interactive ? 0 : undefined}
@@ -26,11 +26,10 @@ export function PlayerDots({ players, onSelect, photos = true }: {
       {interactive && <circle r="27" fill="transparent"/>}
       <g className="appearing-dot">
         {profile ? <>
-          <circle r="9" fill={profile.avatar_url && photos ? "#f4f1ea" : q.color} stroke="#fff" strokeWidth="2"/>
-          <circle r="9" fill="none" stroke="#1a1a1a" strokeWidth="1"/>
+          <circle r="9" fill={profile.avatar_url && photos ? QUADRANTS.center.color : q.color} stroke="currentColor" strokeWidth="1.5"/>
           {profile.avatar_url && photos ? <image href={profile.avatar_url} x="-7" y="-7" width="14" height="14"/>
             : <text textAnchor="middle" y="3" fontWeight="700" fontSize="8" fill={q.ink}>{initials(profile.nickname)}</text>}
-        </> : <circle className="hollow" r="4" fill="none" stroke="#1a1a1a" strokeWidth="1.5"/>}
+        </> : <circle className="hollow" r="4" fill="none" stroke="currentColor" strokeWidth="1.5"/>}
       </g>
     </g>;
   });
@@ -38,6 +37,6 @@ export function PlayerDots({ players, onSelect, photos = true }: {
 
 export function ArrivalToast({ player }: {player?: RoomPlayer}) {
   return <div className="toast-slot" role="status" aria-live="polite">{player && <p className="arrival-toast">
-    {player.profile?.nickname ?? "Someone"} just landed in {player.archetype}
+    {player.profile?.nickname ?? "Someone"} just landed in {quadrant(player).name}
   </p>}</div>;
 }
