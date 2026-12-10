@@ -59,7 +59,7 @@ export function MoralMap({ landing = false, interactive = false, children }: {
       {landing && <g transform="translate(171 171)">
         <circle className="map-pulse" r="17" fill="none" stroke="currentColor" strokeWidth="2"/>
         <circle r="13" fill={QUADRANTS.center.color} stroke="currentColor" strokeWidth="1.5"/>
-        <text textAnchor="middle" y="6" className="map-question" fill="currentColor">?</text>
+        <text textAnchor="middle" y=".37em" className="map-question" fill="currentColor">?</text>
       </g>}
     </svg>
   );
