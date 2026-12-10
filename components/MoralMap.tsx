@@ -48,6 +48,7 @@ export function MoralMap({ landing = false, interactive = false, children }: {
           <text x={right ? -7 : 7} y="3" textAnchor={right ? "end" : "start"}>{seedName(p.id)}</text>
         </g>;
       })}
+      {children}
       {landing && <g transform="translate(171 171)">
         <circle className="map-pulse" r="17" fill="none" stroke="currentColor" strokeWidth="2"/>
         <circle r="13" fill={QUADRANTS.center.color} stroke="currentColor" strokeWidth="1.5"/>
@@ -55,7 +56,6 @@ export function MoralMap({ landing = false, interactive = false, children }: {
         <rect x="-28" y="15" width="56" height="14" fill={QUADRANTS.center.color} stroke="currentColor" rx="2"/>
         <text textAnchor="middle" y="25" fontSize="8" fontWeight="600" fill="currentColor">This is you</text>
       </g>}
-      {children}
     </svg>
   );
 }

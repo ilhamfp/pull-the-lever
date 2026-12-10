@@ -92,6 +92,9 @@ export default function Play() {
           <p className="choice-summary">{q.options[game.answers[q.id]][0]}</p>
           <RoomSplit key={q.id} question={q} pick={game.answers[q.id]} />
           <p className="reveal-copy">{q.reveal}</p>
+          {q.sources?.map(url => <a key={url} href={url} target="_blank" rel="noreferrer" className="source-link">
+            Source · {new URL(url).hostname.replace(/^www\./, "")}
+          </a>)}
           <button className="primary" onClick={next}>Next<Arrow /></button>
         </section>}
       </div>}

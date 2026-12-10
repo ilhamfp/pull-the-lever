@@ -35,12 +35,16 @@ button { cursor: pointer; }
 .color-key i:nth-child(3) { background: var(--quadrant-bl); }
 .color-key i:nth-child(4) { background: var(--quadrant-br); }
 
-.landing { background-color: var(--paper); animation: paper-cycle 8s linear infinite; }
+.landing {
+  background-color: var(--quadrant-tl);
+  background-image: linear-gradient(105deg, color-mix(in srgb, var(--paper) 77%, transparent), color-mix(in srgb, var(--paper) 86%, transparent) 75%);
+  animation: paper-cycle 8s linear infinite;
+}
 @keyframes paper-cycle {
-  0%, 100% { background-color: color-mix(in srgb, var(--quadrant-tl) 18%, var(--paper)); }
-  25% { background-color: color-mix(in srgb, var(--quadrant-tr) 18%, var(--paper)); }
-  50% { background-color: color-mix(in srgb, var(--quadrant-bl) 18%, var(--paper)); }
-  75% { background-color: color-mix(in srgb, var(--quadrant-br) 18%, var(--paper)); }
+  0%, 100% { background-color: var(--quadrant-tl); }
+  25% { background-color: var(--quadrant-tr); }
+  50% { background-color: var(--quadrant-bl); }
+  75% { background-color: var(--quadrant-br); }
 }
 .landing-inner { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
 .landing-chart { width: min(100%, 40dvh); align-self: center; }
@@ -143,3 +147,9 @@ button { cursor: pointer; }
 .map-actions { border-top: 1px solid currentColor; }
 .map-actions button, .dot-info button { min-width: 48px; }
 .match h2, .dot-info h2, .my-result .eyebrow, .arrival-toast { overflow-wrap: anywhere; }
+
+.source-link { display: inline-flex; align-items: center; min-height: 48px; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.reveal-copy:has(+ .source-link) { margin-bottom: 0; }
+.recovery { display: flex; flex-direction: column; justify-content: center; gap: 20px; }
+.recovery h1 { font: 48px/1 var(--font-serif); }
+.photo-label, .toggle-row, .choice { min-width: 0; }

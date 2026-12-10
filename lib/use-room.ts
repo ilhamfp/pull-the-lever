@@ -20,7 +20,8 @@ export function useRoom() {
       try {
         const next = await loadRoom();
         if (!active) return;
-        const arrival = known && next.find(p => !known!.has(p.id));
+        const previous = known;
+        const arrival = previous && next.find(p => !previous.has(p.id));
         known = new Set(next.map(p => p.id));
         setPlayers(next); setStatus("ready");
         if (arrival) {
@@ -42,10 +43,13 @@ export function useRoom() {
       .subscribe(state => { if (state === "SUBSCRIBED") void refresh(); });
     void refresh();
     const poll = setInterval(refresh, 10_000);
+    const visible = () => { if (!document.hidden) void refresh(); };
+    document.addEventListener("visibilitychange", visible);
     window.addEventListener("online", refresh);
     return () => {
       active = false;
       clearInterval(poll); clearTimeout(toastTimer);
+      document.removeEventListener("visibilitychange", visible);
       window.removeEventListener("online", refresh);
       void supabase!.removeChannel(channel);
     };
