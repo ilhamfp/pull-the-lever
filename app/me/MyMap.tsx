@@ -81,11 +81,20 @@ export function MyMap() {
   async function share() {
     const text = `My moral archetype is ${q.name}.${title ? ` I earned the ${title.name} badge.` : ""}`;
     const message = `${text} ${location.origin}`;
+    const payload = { title: "Pull the Lever", text, url: location.origin };
+    if (navigator.share && (!navigator.canShare || navigator.canShare(payload))) {
+      try {
+        await navigator.share(payload);
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+      }
+    }
     try {
-      if (navigator.share) await navigator.share({ title: "Pull the Lever", text, url: location.origin });
-      else { await navigator.clipboard.writeText(message); setShareMessage("Result copied."); }
-    } catch (error) {
-      if (!(error instanceof DOMException && error.name === "AbortError")) setShareMessage(message);
+      await navigator.clipboard.writeText(message);
+      setShareMessage("Result copied.");
+    } catch {
+      setShareMessage(message);
     }
   }
 
