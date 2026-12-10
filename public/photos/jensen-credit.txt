@@ -1,0 +1,12 @@
+Jensen Huang, photographed on 13 May 2024 by Peter Dasilva for the European Commission.
+© European Union. Licensed under Creative Commons Attribution 4.0 International.
+https://creativecommons.org/licenses/by/4.0/
+
+The European Commission published the original photograph.
+https://audiovisual.ec.europa.eu/en/media/photo/P-063789/00-17
+
+The source portrait is “Jensen Huang (cropped) (2024)” on Wikimedia Commons.
+https://commons.wikimedia.org/wiki/File:Jensen_Huang_(cropped)_(2024).jpg
+
+Pull the Lever cropped the portrait to the head, removed the background, adjusted
+the grayscale tones, and converted it to black ink on transparent using dithering.
