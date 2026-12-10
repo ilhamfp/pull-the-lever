@@ -11,7 +11,9 @@ const files = await readdir(".next/static", { recursive: true, withFileTypes: tr
 const urls = files.filter(f => f.isFile() && /\.(js|css|woff2)$/.test(f.name))
   .map(f => "/" + f.parentPath.replace(/^\.next\//, "_next/") + "/" + f.name);
 const pages = ["/", "/play", "/finish", "/me"];
-const publicAssets = ["/icon.svg", "/photos/jensen.png", "/photos/jensen-credit.txt"];
+const publicAssets = [
+  "/brand/switch-mark.png", "/illustrations/landing-trolley.webp", "/illustrations/landing-trolley-small.webp",
+  "/icon.svg", "/photos/jensen.png", "/photos/jensen-credit.txt"];
 await mkdir("public", {recursive: true});
 await writeFile("public/sw.js", `
 const CACHE = "pull-the-lever-${build}";

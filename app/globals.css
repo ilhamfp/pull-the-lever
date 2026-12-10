@@ -25,29 +25,9 @@ button { cursor: pointer; }
     max(20px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
 }
 
-.brand { display: inline-flex; align-items: center; gap: 9px; font: 32px/1 var(--font-serif); letter-spacing: -.04em; }
-.brand svg { flex-shrink: 0; }
+.brand { display: inline-flex; align-items: center; gap: 9px; font: 32px/1.1 var(--font-serif); letter-spacing: -.015em; }
+.brand-mark { display: block; flex: none; border-radius: 50%; }
 .masthead, .game-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 13px; border-bottom: 1px solid currentColor; }
-.color-key { display: flex; transform: rotate(-12deg); padding-right: 3px; }
-.color-key i { width: 9px; height: 17px; border: 1px solid var(--ink); margin-left: -1px; }
-.color-key i:nth-child(1) { background: var(--quadrant-tl); }
-.color-key i:nth-child(2) { background: var(--quadrant-tr); }
-.color-key i:nth-child(3) { background: var(--quadrant-bl); }
-.color-key i:nth-child(4) { background: var(--quadrant-br); }
-
-.landing {
-  background-color: var(--quadrant-tl);
-  background-image: linear-gradient(105deg, color-mix(in srgb, var(--paper) 77%, transparent), color-mix(in srgb, var(--paper) 86%, transparent) 75%);
-  animation: paper-cycle 8s linear infinite;
-}
-@keyframes paper-cycle {
-  0%, 100% { background-color: var(--quadrant-tl); }
-  25% { background-color: var(--quadrant-tr); }
-  50% { background-color: var(--quadrant-bl); }
-  75% { background-color: var(--quadrant-br); }
-}
-.landing-inner { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
-.landing-chart { width: min(100%, 40dvh); align-self: center; }
 .moral-map { display: block; width: 100%; overflow: visible; }
 .axis, .eyebrow, .kicker, .counter { font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 .axis { fill: currentColor; font-size: 8.5px; letter-spacing: .16em; }
@@ -57,12 +37,8 @@ button { cursor: pointer; }
 .map-pulse { transform-origin: 0 0; animation: pulse 1.8s ease-out infinite; }
 @keyframes pulse { 0% { transform: scale(.8); opacity: 1; } 100% { transform: scale(1.65); opacity: 0; } }
 
-.landing-copy h1 { font: 400 clamp(62px, min(21vw, 10.5dvh), 94px)/.86 var(--font-serif); letter-spacing: -.055em; }
-.landing-copy h1 em { font-style: italic; }
-.landing-copy p { margin-top: 13px; font-size: 15px; line-height: 1.5; }
 .primary { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 58px; padding: 14px 21px; background: var(--quadrant-br); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 4px; font-size: 18px; font-weight: 570; }
 .primary:active, .choice:active { transform: translateY(1px); }
-.fineprint { text-align: center; font-size: 11px; line-height: 1.5; margin-top: 10px; }
 
 .game-bg { min-height: 100dvh; transition: background-color 700ms ease; }
 .play-inner { display: flex; flex-direction: column; gap: 15px; }
